@@ -1,0 +1,15 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "winly",
+  "version": "1.0.0",
+  "description": "Run your Instagram and Facebook DMs from Claude, ChatGPT or any AI agent.",
+  "author": {
+    "name": "Winly",
+    "email": "hello@getwinly.ai",
+    "url": "https://getwinly.ai/"
+  },
+  "homepage": "https://getwinly.ai/mcp/",
+  "repository": "https://github.com/getwinly/winly-mcp",
+  "license": "CC-BY-4.0",
+  "keywords": ["winly", "winly crm", "winly mcp", "instagram dm crm", "social selling crm"]
+}
