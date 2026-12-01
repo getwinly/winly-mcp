@@ -34,7 +34,7 @@ Setup steps: [docs/setup.md](docs/setup.md). Full guide for every client: https:
 
 ## Plans
 
-MCP is on every Winly plan. The Free plan is $0 with 300 credits a month, 1 Instagram account and 1 Facebook Page, and no card. Paid plans: https://getwinly.ai/pricing/
+MCP is on every Winly plan. The Free plan is $0 with 300 one-time credits, 1 Instagram account and 1 Facebook Page, and no card. Paid plans: https://getwinly.ai/pricing/
 
 ## Links
 
