@@ -1,0 +1,26 @@
+{
+  "name": "winly",
+  "version": "1.0.0",
+  "description": "Run your Instagram and Facebook DMs from Claude, ChatGPT or any AI agent.",
+  "author": {
+    "name": "Winly",
+    "email": "hello@getwinly.ai"
+  },
+  "homepage": "https://getwinly.ai/mcp/",
+  "license": "CC-BY-4.0",
+  "keywords": ["winly", "winly crm", "winly mcp", "instagram dm crm", "social selling crm"],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Winly MCP",
+    "shortDescription": "Run your Instagram and Facebook DMs from Claude, ChatGPT or any AI agent.",
+    "developerName": "Winly",
+    "websiteURL": "https://getwinly.ai/mcp/"
+  },
+  "mcpServers": {
+    "winly": {
+      "transport": "http",
+      "url": "https://app.sbccrm.com/bld/api/mcp",
+      "auth": "oauth"
+    }
+  }
+}

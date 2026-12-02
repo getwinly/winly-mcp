@@ -64,6 +64,8 @@ agy plugin install https://github.com/getwinly/winly-mcp
 
 Kiro: open the Powers panel, choose Add Custom Power, then Import power from GitHub, and paste `https://github.com/getwinly/winly-mcp`.
 
+Kimi Code: `/plugins install https://github.com/getwinly/winly-mcp`, then sign in with OAuth or send an MCP API key in the `X-API-Key` header.
+
 Hermes (after the catalog PR merges):
 
 ```bash
