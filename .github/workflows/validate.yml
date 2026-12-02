@@ -1,0 +1,160 @@
+name: Validate plugin package
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check versions, server URLs, skill names, and copy
+        run: |
+          python3 << 'PY'
+          import json, re
+          from pathlib import Path
+
+          root = Path(".")
+          canonical = "https://app.sbccrm.com/bld/api/mcp"
+          errors = []
+
+          def load(path):
+              return json.loads((root / path).read_text(encoding="utf-8"))
+
+          versioned = [
+              "plugin.json",
+              ".claude-plugin/plugin.json",
+              "gemini-extension.json",
+          ]
+          versions = {path: load(path)["version"] for path in versioned}
+          if len(set(versions.values())) != 1 or next(iter(versions.values())) != "1.0.0":
+              errors.append(f"manifest versions must all be 1.0.0, got {versions}")
+          server_version = load("server.json")["version"]
+          if server_version != "1.0.2":
+              errors.append(f"server.json version must stay 1.0.2, got {server_version}")
+
+          url_files = [
+              "mcp.json",
+              ".mcp.json",
+              "gemini-extension.json",
+              "server.json",
+              "README.md",
+          ]
+          found = []
+
+          def walk(node, where):
+              if isinstance(node, dict):
+                  for key, value in node.items():
+                      if key in ("url", "httpUrl") and isinstance(value, str) and "sbccrm.com" in value:
+                          found.append((where, value))
+                      else:
+                          walk(value, where)
+              elif isinstance(node, list):
+                  for item in node:
+                      walk(item, where)
+
+          for path in ("mcp.json", ".mcp.json", "gemini-extension.json", "server.json"):
+              walk(load(path), path)
+          for path in url_files:
+              text = (root / path).read_text(encoding="utf-8")
+              if canonical not in text:
+                  errors.append(f"{path} is missing {canonical}")
+          for path in ("docs/setup.md", "docs/install.md"):
+              text = (root / path).read_text(encoding="utf-8")
+              if canonical not in text:
+                  errors.append(f"{path} is missing {canonical}")
+          bad = [(where, url) for where, url in found if url != canonical]
+          if bad:
+              errors.append(f"server URLs differ: {bad}")
+          if len(found) < 4:
+              errors.append(f"expected server URLs in the JSON manifests, found {found}")
+
+          skill_root = root / "skills"
+          skills = sorted(p for p in skill_root.iterdir() if p.is_dir())
+          if len(skills) != 5:
+              errors.append(f"expected 5 skills, found {len(skills)}")
+          for skill in skills:
+              text = (skill / "SKILL.md").read_text(encoding="utf-8")
+              match = re.search(r"^name:\s*(\S+)\s*$", text, re.M)
+              if not match:
+                  errors.append(f"{skill.name} is missing a name")
+                  continue
+              name = match.group(1)
+              if name != skill.name:
+                  errors.append(f"{skill.name} frontmatter name is {name}")
+              if not name.startswith("winly-"):
+                  errors.append(f"{name} is missing the winly- prefix")
+
+          phrases = [
+              "300 credits a " + "month",
+              "no ban " + "risk",
+              "open " + "source",
+              "cold " + "dm",
+          ]
+          word_res = [
+              re.compile(r"\bcompliant\b", re.I),
+              re.compile(r"\bautonomous\b", re.I),
+              re.compile(r"\blinkedin\b", re.I),
+              re.compile(r"\brevio\b", re.I),
+              re.compile(r"\b\d+\s+tools\b", re.I),
+          ]
+          price_re = re.compile(r"\$\d+")
+          allowed_price = "Free plan: " + "$" + "0, 300 one-time credits"
+          for path in root.rglob("*"):
+              if not path.is_file() or ".git" in path.parts:
+                  continue
+              if path.suffix.lower() == ".png":
+                  continue
+              text = path.read_text(encoding="utf-8")
+              low = text.lower()
+              rel = str(path)
+              for phrase in phrases:
+                  if phrase in low:
+                      errors.append(f"{rel} contains {phrase!r}")
+              for cre in word_res:
+                  if cre.search(text):
+                      errors.append(f"{rel} matches {cre.pattern}")
+              if "\u2014" in text or "\u2013" in text:
+                  errors.append(f"{rel} contains an em or en dash")
+              if path.name != "README.md" and price_re.search(text):
+                  errors.append(f"{rel} contains a price")
+              if path.name == "README.md":
+                  outside = text.replace(allowed_price, "")
+                  if price_re.search(outside):
+                      errors.append("README.md contains a price outside the Free plan line")
+
+          if errors:
+              print("\n".join(errors))
+              raise SystemExit(1)
+          print("versions", versions)
+          print("server urls", found)
+          print("skills", [p.name for p in skills])
+          print("package checks passed")
+          PY
+
+      - name: Validate plugin.json and mcp.json against Agent Plugins schemas
+        run: |
+          curl -fsSL -o /tmp/plugin.schema.json https://agent-plugins.org/schemas/1.0.0/plugin.schema.json
+          curl -fsSL -o /tmp/mcp.schema.json https://agent-plugins.org/schemas/1.0.0/mcp.schema.json
+          npx --yes ajv-cli@5 validate --spec=draft2020 -s /tmp/plugin.schema.json -d plugin.json
+          npx --yes ajv-cli@5 validate --spec=draft2020 -s /tmp/mcp.schema.json -d mcp.json
+
+      - name: Validate skills
+        run: |
+          for skill in skills/*/; do
+            npx --yes skills-ref@0.1.5 validate "$skill"
+          done
+
+      - name: Validate Claude plugin
+        run: |
+          npm install -g @anthropic-ai/claude-code
+          claude plugin validate --strict .

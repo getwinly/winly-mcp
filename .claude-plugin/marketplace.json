@@ -1,0 +1,8 @@
+{
+  "name": "getwinly",
+  "description": "Run your Instagram and Facebook DMs from Claude, ChatGPT or any AI agent.",
+  "owner": { "name": "Winly", "email": "hello@getwinly.ai" },
+  "plugins": [
+    { "name": "winly", "source": "./", "description": "Run your Instagram and Facebook DMs from Claude, ChatGPT or any AI agent." }
+  ]
+}
