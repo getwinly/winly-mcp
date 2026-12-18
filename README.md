@@ -1,5 +1,7 @@
 # Winly MCP
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-getwinly-winly-mcp-11cec728/badge.svg)](https://www.tensorblock.co/mcp/servers/github-getwinly-winly-mcp-11cec728)
+
 The Winly MCP server connects your Instagram and Facebook DM inbox to any MCP-compatible AI agent, like Claude, ChatGPT, Cursor or Claude Code.
 
 Winly is the AI-Powered CRM for Social Selling Teams. This repository holds the public docs, the registry entry, and the agent plugin package for the Winly MCP server. The server itself is closed source and hosted by Winly.
